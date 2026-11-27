@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thirty Days in the Trenches — Animated Narrator</title>
+<style>
+  :root{ --ink:#1f2937; --paper:#f8fafc; --brand:#1f3864; --accent:#c0392b; --ok:#1e7e34; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Calibri,Arial,sans-serif; background:#0f172a; color:var(--ink);}
+  #app{max-width:980px; margin:0 auto; padding:14px;}
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    background:linear-gradient(90deg,#16233f,#1f3864); color:#fff; padding:12px 18px; border-radius:12px;}
+  header h1{font-size:20px; letter-spacing:.5px;}
+  header .sub{font-size:12px; opacity:.75;}
+  #stage{position:relative; width:100%; aspect-ratio: 16/8.2; background:#0b1120; border-radius:12px;
+    margin-top:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.45);}
+  #stage svg{width:100%; height:100%; display:block;}
+  #captionWrap{background:var(--paper); border-radius:12px; margin-top:12px; padding:14px 16px; min-height:92px;
+    box-shadow:0 3px 12px rgba(0,0,0,.25); border-left:6px solid var(--brand);}
+  #speaker{font-size:11px; font-weight:700; letter-spacing:1px; padding:3px 10px; border-radius:20px;
+    color:#fff; display:inline-block; margin-bottom:6px;}
+  #caption{font-size:19px; line-height:1.45; min-height:56px;}
+  #caption .cursor{display:inline-block; width:2px; background:var(--brand); animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0}}
+  #controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px;
+    background:#16233f; padding:10px 12px; border-radius:12px;}
+  button,select{background:#27406e; color:#fff; border:1px solid #3b5a94; border-radius:8px;
+    padding:8px 12px; font-size:13px; cursor:pointer;}
+  button:hover{background:#33507f;}
+  button.primary{background:#c0392b; border-color:#e74c3c; font-weight:700;}
+  button.primary:hover{background:#e74c3c;}
+  label.chk{font-size:12px; color:#cbd5e1; display:flex; align-items:center; gap:4px;}
+  input[type=range]{width:90px;}
+  #days{display:grid; grid-template-columns:repeat(15,1fr); gap:5px; margin-top:12px;}
+  .chip{background:#1e293b; color:#94a3b8; border:1px solid #334155; border-radius:7px; padding:6px 0;
+    font-size:12px; text-align:center; cursor:pointer;}
+  .chip:hover{border-color:#60a5fa; color:#e2e8f0;}
+  .chip.done{background:#14532d; color:#86efac; border-color:#22c55e;}
+  .chip.cur{background:#c0392b; color:#fff; border-color:#e74c3c; font-weight:700;}
+  #progress{height:5px; background:#1e293b; border-radius:4px; margin-top:12px; overflow:hidden;}
+  #bar{height:100%; width:0%; background:linear-gradient(90deg,#c0392b,#e67e22); transition:width .4s;}
+  footer{color:#64748b; font-size:11px; margin-top:10px; text-align:center;}
+  .bob{animation:bob 2.6s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .blinkL{animation:blinkL 1.4s steps(1) infinite;}
+  @keyframes blinkL{50%{opacity:.15}}
+  .flow{stroke-dasharray:8 8; animation:flow 1.2s linear infinite;}
+  @keyframes flow{to{stroke-dashoffset:-32;}}
+  .pulse{animation:pulse 1.3s ease-in-out infinite; transform-origin:center; transform-box:fill-box;}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
+  .smoke{animation:smoke 3.4s linear infinite;}
+  @keyframes smoke{0%{transform:translateY(0) scale(.7); opacity:.8}100%{transform:translateY(-90px) scale(1.7); opacity:0}}
+  .drive{animation:drive 6s linear infinite;}
+  @keyframes drive{0%{transform:translateX(-140px)}100%{transform:translateX(950px)}}
+  .spin{animation:spin 6s linear infinite; transform-origin:center; transform-box:fill-box;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sweep{animation:sweep 4s linear infinite; transform-origin:60px 60px;}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  .rise{animation:rise 2.8s ease-in infinite;}
+  @keyframes rise{0%{transform:translateY(10px);opacity:0}25%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+  .confetti{animation:confetti 3s ease-in infinite;}
+  @keyframes confetti{0%{transform:translateY(-20px);opacity:0}15%{opacity:1}100%{transform:translateY(340px);opacity:0}}
+  .tickTock{animation:tickTock 2s steps(2) infinite;}
+  @keyframes tickTock{50%{transform:rotate(8deg); transform-origin:bottom center; transform-box:fill-box;}}
+  .pop{animation:pop 1.8s ease-out infinite;}
+  @keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .scrollTxt{animation:scrollTxt 5s linear infinite;}
+  @keyframes scrollTxt{0%{transform:translateY(0)}100%{transform:translateY(-52px)}}
+  .tilt{animation:tilt 3s ease-in-out infinite; transform-origin:top center; transform-box:fill-box;}
+  @keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>⛏ THIRTY DAYS IN THE TRENCHES</h1>
+      <div class="sub">An animated narrator — SAP GRC · Security · Fiori operational support · press ▶ Play and the story tells itself</div>
+    </div>
+    <div style="font-size:11px;opacity:.7">Meridian Global Foods · NorthBridge Consulting</div>
+  </header>
+  <div id="stage"><svg id="svg" viewBox="0 0 800 410" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div id="captionWrap"><span id="speaker">DAN</span><div id="caption"></div></div>
+  <div id="controls">
+    <button class="primary" id="btnPlay">▶ Play</button>
+    <button id="btnPrev">⏮ Day</button>
+    <button id="btnNext">⏭ Day</button>
+    <button id="btnReplay">↻ Replay</button>
+    <button id="btnStop">■ Stop</button>
+    <label class="chk"><input type="checkbox" id="auto" checked> auto-advance days</label>
+    <label class="chk"><input type="checkbox" id="mute"> mute</label>
+    <label class="chk">speed <input type="range" id="rate" min="0.7" max="1.4" step="0.1" value="1.0"></label>
+    <select id="voice"><option>loading voices…</option></select>
+  </div>
+  <div id="days"></div>
+  <div id="progress"><div id="bar"></div></div>
+  <footer>Tip: best in Chrome/Edge for voice narration · Day 3 contains a pre-dawn P1 — volume accordingly.</footer>
+</div>
+<script>
+function fig(x,y,c,label,anim){return `<g class="${anim||'bob'}" style="animation-delay:${(x%3)*.4}s">
+  <circle cx="${x}" cy="${y-46}" r="13" fill="#f1c27d"/><rect x="${x-16}" y="${y-33}" width="32" height="40" rx="9" fill="${c}"/>
+  ${label?`<text x="${x}" y="${y+30}" text-anchor="middle" font-size="11" fill="#e2e8f0" font-weight="bold">${label}</text>`:''}</g>`;}
+function box(x,y,w,h,fill,stroke,rx){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||8}" fill="${fill}" stroke="${stroke||'none'}" stroke-width="2"/>`;}
+function txt(x,y,s,size,fill,anchor,w){return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill||'#e2e8f0'}" text-anchor="${anchor||'middle'}" ${w?'font-weight="bold"':''}>${s}</text>`;}
+function chk(x,y,s){return `<g class="pop"><circle cx="${x}" cy="${y}" r="${s||13}" fill="#22c55e"/><path d="M${x-6} ${y} l4 5 l8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;}
+function cross(x,y){return `<g><circle cx="${x}" cy="${y}" r="13" fill="#e74c3c"/><path d="M${x-5} ${y-5} l10 10 M${x+5} ${y-5} l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;}
+function bg(id,c1,c2){return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <rect width="800" height="410" fill="url(#${id})"/><rect y="330" width="800" height="80" fill="#0b1120" opacity=".55"/>`;}
+function dayTag(n,t){return `${txt(400,34,'DAY '+n,15,'#93c5fd','middle',1)}${txt(400,54,t,13,'#cbd5e1')}`;}
+function screen(x,y,w,h,inner){return `${box(x,y,w,h,'#0b1120','#475569',6)}${inner}`;}
+function personRow(x0,y,n,cols,dx,dy){let s='';for(let i=0;i<n;i++){const x=x0+(i%cols)*dx,y2=y+Math.floor(i/cols)*dy;
+  s+=`<circle cx="${x}" cy="${y2}" r="8" fill="#64748b"/><rect x="${x-8}" y="${y2+9}" width="16" height="15" rx="5" fill="#475569"/>`;}return s;}
+
+const SCENES = {
+office:(n,t)=>bg('gA','#1e3a5f','#0f172a')+dayTag(n,t)+
+  screen(60,90,180,110,`<circle cx="150" cy="145" r="34" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+   <line x1="150" y1="145" x2="150" y2="120" stroke="#fbbf24" stroke-width="4" class="tickTock"/>
+   <line x1="150" y1="145" x2="170" y2="152" stroke="#e2e8f0" stroke-width="3"/>`)+txt(150,225,'Daily Standup',12,'#94a3b8')+
+  screen(310,90,200,110,txt(410,130,'TICKET QUEUE',13,'#60a5fa','middle',1)+
+   ['#e74c3c P1 · 15 min','#e67e22 P2 · 1 hr','#3b82f6 P3 · 4 hrs','#64748b P4 · 3 days'].map((s,i)=>
+   `<g class="bob" style="animation-delay:${i*.3}s">${box(330,105+i*22,160,17,'#16233f','#334155',3)}${txt(410,117+i*22,s,10,'#cbd5e1')}</g>`).join(''))+
+  screen(560,90,180,110,txt(650,130,'HANDOFF → PUNE',11,'#86efac','middle',1)+
+   `<g class="scrollTxt">${['1. incidents','2. changes','3. jobs ✔','4. watch items','5. who-to-call','1. incidents'].map((s,i)=>txt(650,110+i*14,s,10,'#a7f3d0')).join('')}</g>`)+
+  fig(170,320,'#1f3864','DAN','bob')+fig(400,320,'#6d28d9','PRIYA','bob')+fig(620,320,'#0e7490','TEAM','bob'),
+grc:(n,t)=>bg('gB','#134e4a','#0f172a')+dayTag(n,t)+
+  ['HR TRIGGER','MANAGER','ROLE OWNER','EXECUTE'].map((s,i)=>`${box(40+i*190,140,150,56,i<3?'#134e4a':'#14532d','#2dd4bf',10)}${txt(115+i*190,174,s,13,i<3?'#99f6e4':'#86efac','middle',1)}${i<3?chk(115+i*190,120,10):''}`).join('')+
+  [0,1,2].map(i=>`<line x1="${190+i*190}" y1="168" x2="${230+i*190}" y2="168" stroke="#2dd4bf" stroke-width="3" class="flow"/>`).join('')+
+  txt(400,250,'ARM · MSMP · BRF+ decide WHO approves at each stage',13,'#99f6e4')+
+  fig(160,370,'#1f3864','DAN')+fig(640,370,'#b45309','TOM')+
+  `<g class="pulse">${box(320,300,160,44,'#7f1d1d','#ef4444',8)}${txt(400,327,'BRF+ AGENT RULES',11,'#fecaca','middle',1)}</g>`,
+plant:(n,t)=>bg('gC','#3b2314','#0f172a')+dayTag(n,t)+
+  `<polygon points="380,70 420,70 470,140 330,140" fill="#f59e0b" class="pulse"/><text x="400" y="118" text-anchor="middle" font-size="26" font-weight="bold" fill="#7c2d12">!</text>`+
+  `<rect x="90" y="180" width="180" height="150" fill="#7f1d1d" stroke="#b91c1c" stroke-width="2"/>
+   <rect x="120" y="120" width="24" height="70" fill="#57534e"/><rect x="200" y="100" width="24" height="90" fill="#57534e"/>
+   ${[0,1,2].map(i=>`<circle class="smoke" style="animation-delay:${i*1.1}s" cx="${132+i*80}" cy="105" r="12" fill="#94a3b8" opacity=".7"/>`).join('')}
+   ${[0,1,2].map(r=>[0,1,2,3].map(c=>box(110+c*40,200+r*40,26,22,'#fbbf24','#b45309',2)).join('')).join('')}`+
+  txt(180,355,'DENVER PLANT',12,'#fca5a5','middle',1)+
+  `<g class="drive"><rect x="0" y="300" width="110" height="34" rx="6" fill="#1f3864"/><rect x="70" y="282" width="34" height="22" rx="4" fill="#1f3864"/>
+   <circle cx="25" cy="338" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/><circle cx="88" cy="338" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/></g>`+
+  `<g class="pulse"><path d="M600 150 l44 0 l-8 60 l-28 0 z" fill="#dc2626"/><rect x="608" y="210" width="28" height="12" fill="#7f1d1d"/>
+   <text x="622" y="192" text-anchor="middle" font-size="18" fill="#fff" font-weight="bold">FF</text></g>`+
+  txt(622,250,'FIREFIGHTER ID',11,'#fca5a5','middle',1)+chk(690,150,14)+txt(690,190,'reason ✔ code ✔',10,'#86efac')+
+  fig(470,370,'#1f3864','DAN')+txt(400,395,'P1 BRIDGE — facts & owners only',11,'#94a3b8'),
+debug:(n,t)=>bg('gD','#1e293b','#0f172a')+dayTag(n,t)+
+  screen(80,100,330,200,`<text x="110" y="140" font-size="20" font-family="monospace" fill="#86efac">SU53</text>
+   <text x="110" y="165" font-size="13" font-family="monospace" fill="#fca5a5">S_TCODE · ZWM_RFHAND</text>
+   <text x="110" y="190" font-size="12" font-family="monospace" fill="#94a3b8">first failure only →</text>
+   <text x="110" y="215" font-size="13" font-family="monospace" fill="#fbbf24">STAUTHTRACE = all failures</text>
+   ${cross(370,135)}${chk(370,200,14)}`)+
+  `<g class="bob"><circle cx="470" cy="150" r="34" fill="rgba(96,165,250,.15)" stroke="#60a5fa" stroke-width="4"/>
+   <line x1="494" y1="176" x2="522" y2="206" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/></g>`+
+  ['DEV build','PEER review','UAT ✍ written','CHANGE approved','PRD ✔ verify'].map((s,i)=>
+   `${box(560,95+i*40,190,30,i<4?'#16233f':'#14532d','#3b82f6',6)}${txt(655,115+i*40,'GATE '+(i+1)+' · '+s,11,i<4?'#bfdbfe':'#86efac','middle',1)}`).join('')+
+  fig(300,370,'#1f3864','DAN'),
+scales:(n,t)=>bg('gE','#3f2d5c','#0f172a')+dayTag(n,t)+
+  `<g class="tilt"><line x1="400" y1="90" x2="400" y2="230" stroke="#cbd5e1" stroke-width="6"/>
+   <line x1="300" y1="120" x2="500" y2="120" stroke="#cbd5e1" stroke-width="5"/>
+   <path d="M300 120 l-30 60 h60 z" fill="none" stroke="#fbbf24" stroke-width="3"/><path d="M500 120 l-30 60 h60 z" fill="none" stroke="#fbbf24" stroke-width="3"/>
+   ${box(255,150,90,26,'#7c3aed','#a78bfa',5)}${txt(300,168,'MM BUYER',11,'#ede9fe','middle',1)}
+   ${box(455,150,90,26,'#0e7490','#22d3ee',5)}${txt(500,168,'INV ADJUST',11,'#cffafe','middle',1)}</g>`+
+  txt(400,260,'412 violations · 38 new',13,'#c4b5fd','middle',1)+
+  `${box(90,290,290,60,'#14532d','#22c55e',10)}${txt(235,315,'REMEDIATE — split it',13,'#86efac','middle',1)}${txt(235,335,'risk disappears',10,'#bbf7d0')}`+
+  `${box(420,290,290,60,'#713f12','#eab308',10)}${txt(565,315,'MITIGATE — named control',13,'#fde68a','middle',1)}${txt(565,335,'owner ✔ expiry ✔ evidence ✔',10,'#fef3c7')}`+
+  fig(660,200,'#1f3864','DAN','bob'),
+server:(n,t)=>bg('gF','#0c3b2e','#0f172a')+dayTag(n,t)+
+  [0,1,2].map(i=>`${box(80+i*90,130,70,200,'#14532d','#22c55e',6)}
+   ${[0,1,2,3,4].map(j=>`<circle class="blinkL" style="animation-delay:${(i+j)*.3}s" cx="${95+i*90+(j%2)*30}" cy="${155+Math.floor(j/2)*40}" r="5" fill="${j%2?'#4ade80':'#fbbf24'}"/>`).join('')}`).join('')+
+  txt(205,365,'SM37 · SM59 · ST22 · SM12',12,'#86efac','middle',1)+
+  screen(420,130,300,150,`<text x="440" y="160" font-size="12" font-family="monospace" fill="#86efac">JOB LOG</text>
+   <g class="scrollTxt">${['02:14 RFC_LOGON_FAILURE','→ SM59: GRAC_RFC_QAS','→ password rotated 02:00','→ fix: variant 03:30','→ rerun ✔ green','02:14 RFC_LOGON_FAILURE'].map((s,i)=>`<text x="440" y="${185+i*16}" font-size="11" font-family="monospace" fill="#a7f3d0">${s}</text>`).join('')}</g>`)+
+  `<g class="pulse">${cross(520,320)}${txt(520,355,'SM12 = loaded gun',12,'#fca5a5','middle',1)}</g>`+fig(660,330,'#1f3864','DAN'),
+book:(n,t)=>bg('gG','#312e81','#0f172a')+dayTag(n,t)+
+  `${box(280,240,240,34,'#7c3aed','#a78bfa',4)}${box(296,208,208,32,'#6d28d9','#a78bfa',4)}${box(312,176,176,32,'#5b21b6','#a78bfa',4)}`+
+  txt(400,197,'SAP NOTES',12,'#ede9fe','middle',1)+txt(400,229,'FLP CACHING',12,'#ede9fe','middle',1)+
+  `${box(580,250,46,52,'#fff','#cbd5e1',6)}${[0,1,2].map(i=>`<path class="smoke" style="animation-delay:${i*.9}s" d="M${595+i*10} 245 q4 -10 0 -18" stroke="#cbd5e1" stroke-width="3" fill="none"/>`).join('')}`+
+  txt(400,330,'a senior’s brain keeps a low-grade scanner running',13,'#c7d2fe'),
+roles:(n,t)=>bg('gH','#422006','#0f172a')+dayTag(n,t)+
+  `${box(300,90,200,50,'#92400e','#fbbf24',10)}${txt(400,120,'ZTRN:TECH (master)',13,'#fef3c7','middle',1)}`+
+  `<line x1="360" y1="140" x2="250" y2="190" stroke="#fbbf24" stroke-width="2" class="flow"/><line x1="440" y1="140" x2="550" y2="190" stroke="#fbbf24" stroke-width="2" class="flow"/>`+
+  `${box(150,190,200,44,'#78350f','#fbbf24',8)}${txt(250,217,'DERIVED :PL01 — org lvl only',11,'#fef3c7')}`+
+  `${box(450,190,200,44,'#78350f','#fbbf24',8)}${txt(550,217,'DERIVED :PL02 — org lvl only',11,'#fef3c7')}`+
+  `<line x1="250" y1="234" x2="370" y2="285" stroke="#fbbf24" stroke-width="2" class="flow"/><line x1="550" y1="234" x2="430" y2="285" stroke="#fbbf24" stroke-width="2" class="flow"/>`+
+  `${box(280,285,240,46,'#14532d','#22c55e',10)}${txt(400,314,'COMPOSITE = job position',13,'#86efac','middle',1)}`+
+  txt(400,365,'SUIM usage data beats memory',12,'#fcd34d','middle',1)+fig(660,330,'#1f3864','DAN'),
+fiori:(n,t)=>bg('gI','#082f49','#0f172a')+dayTag(n,t)+
+  [0,1,2,3].map(r=>[0,1,2,3].map(c=>{const bad=(r===1&&c===2);const good=(r===0&&c===0);
+   return `<g class="${bad?'pulse':''}">${box(90+c*70,100+r*58,58,46,bad?'#7f1d1d':good?'#14532d':'#0c4a6e',bad?'#ef4444':'#38bdf8',8)}</g>`;}).join('')).join('')+
+  txt(230,350,'Fiori Launchpad — 4-gate walk',12,'#7dd3fc','middle',1)+
+  ['1 /UI2/FLIA','2 catalog · space','3 SICF node','4 S_SERVICE'].map((s,i)=>
+   `${box(430,100+i*48,190,36,'#0c4a6e','#38bdf8',8)}${txt(525,124+i*48,s,12,'#bae6fd','middle',1)}${chk(640,118+i*48,10)}`).join('')+
+  fig(700,340,'#0e7490','SOFIA'),
+cache:(n,t)=>bg('gJ','#052e16','#0f172a')+dayTag(n,t)+
+  [0,1,2].map(i=>`<g class="bob" style="animation-delay:${i*.35}s"><ellipse cx="400" cy="${140+i*75}" rx="170" ry="26" fill="${['#14532d','#166534','#15803d'][i]}" stroke="#4ade80" stroke-width="2"/>
+   <ellipse cx="400" cy="${126+i*75}" rx="170" ry="26" fill="${['#166534','#15803d','#16a34a'][i]}"/></g>`).join('')+
+  txt(400,120,'BROWSER',12,'#bbf7d0','middle',1)+txt(400,195,'FES — /UI2 caches',12,'#bbf7d0','middle',1)+txt(400,270,'BACKEND — /IWFND',12,'#bbf7d0','middle',1)+
+  `<path class="flow" d="M590 140 q60 90 -10 150" stroke="#fbbf24" stroke-width="3" fill="none"/>`+
+  txt(620,220,'INVALIDATE_GLOBAL → all users — announce first!',11,'#fde68a')+
+  `${chk(320,330,12)}${txt(345,335,'verify with 2 affected users — “fixed for me” ≠ fixed',12,'#bbf7d0')}`,
+audit:(n,t)=>bg('gK','#1c1917','#0f172a')+dayTag(n,t)+
+  `${box(120,90,300,240,'#292524','#a8a29e',12)}${box(150,70,240,30,'#44403c','#a8a29e',10)}`+
+  ['FFID owner ✔','validity ✔','controllers ✔','standing = ZERO','logs ≤ 24h','scope check'].map((s,i)=>
+   `${box(145,120+i*34,20,20,'#0f172a','#a8a29e',3)}${i<3?chk(155,130+i*34,10):txt(155,135+i*34,'·',12,'#78716c')}${txt(180,135+i*34,s,12,'#e7e5e4')}`).join('')+
+  screen(480,100,240,180,`<text x="500" y="128" font-size="12" font-family="monospace" fill="#fca5a5">FF LOG #17</text>
+   <g class="scrollTxt">${['21:02 MIGO post ✔','21:04 MIGO post ✔','21:09 SE16 VENDOR ← read','scope: GR block only','self-identified ✔','21:02 MIGO post ✔'].map((s,i)=>`<text x="500" y="${150+i*15}" font-size="10.5" font-family="monospace" fill="${s.includes('←')?'#fbbf24':'#a7f3d0'}">${s}</text>`).join('')}</g>`)+
+  txt(600,315,'concealment is the only unforgivable sin',11,'#fca5a5','middle',1)+fig(700,330,'#1f3864','DAN'),
+recert:(n,t)=>bg('gL','#111827','#0f172a')+dayTag(n,t)+
+  personRow(90,110,40,10,62,44).replace(/fill="#64748b"/g,'fill="#166534"').replace(/fill="#475569"/g,'fill="#15803d"')+
+  `<g class="pulse"><circle cx="620" cy="118" r="8" fill="#b91c1c"/><rect x="612" y="127" width="16" height="15" rx="5" fill="#7f1d1d"/></g>
+   ${box(560,60,180,40,'#7f1d1d','#ef4444',10)}${txt(650,85,'approved all in 4 min ⚠',11,'#fecaca','middle',1)}`+
+  ['Wk1 auto reminders','Wk2 friendly nudge','Wk3 skip-level + names','Deadline → consequence'].map((s,i)=>
+   `${box(70+i*170,290,150,40,'#16233f','#60a5fa',8)}${txt(145+i*170,315,s,11,'#bfdbfe','middle',1)}`).join('')+
+  txt(400,365,'announced consequences are fair consequences',12,'#93c5fd','middle',1),
+rfc:(n,t)=>bg('gM','#0f2a1d','#0f172a')+dayTag(n,t)+
+  `${box(70,150,180,120,'#14532d','#22c55e',10)}${txt(160,190,'SM59 · RFC',13,'#86efac','middle',1)}${txt(160,215,'user type: DIALOG ✗',11,'#fca5a5')}`+
+  `<path class="flow" d="M250 210 h300" stroke="#fbbf24" stroke-width="4"/>`+
+  `${box(550,150,180,120,'#14532d','#22c55e',10)}${txt(640,190,'SM59 · RFC',13,'#86efac','middle',1)}${txt(640,215,'user type: SYSTEM ✔',11,'#86efac')}`+
+  `<g class="pulse">${cross(400,160)}${txt(400,140,'6 findings',11,'#fca5a5','middle',1)}</g>`+
+  `${chk(400,260,12)}${txt(400,290,'S_RFC scoped = least privilege',11,'#bbf7d0','middle',1)}`+
+  txt(400,345,'PFUD — user comparison fixes “changed role, nothing happened”',12,'#86efac','middle',1),
+freeze:(n,t)=>bg('gN','#0c2d48','#0f172a')+dayTag(n,t)+
+  `<text x="120" y="150" font-size="90" fill="#7dd3fc" class="spin" opacity=".8">❄</text>`+
+  `${box(200,110,220,140,'#16233f','#7dd3fc',10)}${txt(310,150,'CHANGE FREEZE',14,'#bae6fd','middle',1)}
+   ${['No transports','Exception = true emergency','Legal deadline ✔','“want it sooner” ✗'].map((s,i)=>txt(310,180+i*20,s,11,'#93c5fd')).join('')}`+
+  `<path class="flow" d="M420 180 h110" stroke="#fbbf24" stroke-width="4"/><polygon points="530,180 515,172 515,188" fill="#fbbf24"/>`+
+  `${box(540,110,220,140,'#713f12','#eab308',10)}${txt(650,140,'EMERGENCY PATH',13,'#fde68a','middle',1)}
+   ${['INCIDENT ticket first','fix DEV + regression','2 approvals','rollback named','verify by phone'].map((s,i)=>chk(560,158+i*18,8)+txt(575,163+i*18,s,10.5,'#fef3c7')).join('')}`+
+  txt(400,310,'48h retro-review — freeze exists because November once cost $2M',11,'#93c5fd','middle',1)+fig(660,340,'#1f3864','DAN'),
+incident:(n,t)=>bg('gO','#2a0e0e','#0f172a')+dayTag(n,t)+
+  `<g class="pulse"><polygon points="400,80 460,190 340,190" fill="#dc2626"/><text x="400" y="172" text-anchor="middle" font-size="30" font-weight="bold" fill="#fff">!</text></g>`+
+  txt(400,225,'SHARED PASSWORD — SECURITY INCIDENT',14,'#fca5a5','middle',1)+
+  `<g class="bob"><circle cx="180" cy="290" r="14" fill="#64748b"/><rect x="163" y="304" width="34" height="26" rx="8" fill="#475569"/></g>
+   <g class="bob" style="animation-delay:.5s"><circle cx="180" cy="290" r="14" fill="#64748b" opacity=".55"/><rect x="163" y="304" width="34" height="26" rx="8" fill="#475569" opacity=".55"/></g>`+
+  txt(180,355,'concurrent logons 02:00–02:11',10.5,'#fca5a5','middle',1)+
+  `${box(480,260,240,90,'#16233f','#60a5fa',10)}${txt(600,290,'EVIDENCE FIRST',13,'#bfdbfe','middle',1)}${txt(600,312,'SM20 · SUIM change docs · SU01 snapshot',10.5,'#93c5fd')}${txt(600,332,'THEN contain: DISABLE > lock',10.5,'#fde68a')}`,
+sso:(n,t)=>bg('gP','#241a3f','#0f172a')+dayTag(n,t)+
+  `${box(60,120,160,60,'#1f3864','#818cf8',10)}${txt(140,147,'Entra ID (IdP)',12,'#c7d2fe','middle',1)}${txt(140,166,'new cert',10,'#a5b4fc')}`+
+  `<path class="flow" d="M220 150 h140" stroke="#818cf8" stroke-width="3"/><polygon points="360,150 345,142 345,158" fill="#818cf8"/>`+
+  `${box(370,120,160,60,'#14532d','#22c55e',10)}${txt(450,147,'SAML2 — FES',12,'#86efac','middle',1)}${txt(450,166,'staged: INACTIVE ✔',10,'#bbf7d0')}`+
+  `<path class="flow" d="M530 150 h120" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 6"/><polygon points="650,150 635,142 635,158" fill="#fbbf24"/>`+
+  `${box(660,120,120,60,'#16233f','#fbbf24',10)}${txt(720,147,'PILOT ×2',11,'#fde68a','middle',1)}${txt(720,166,'then cutover',10,'#fde68a')}`+
+  `<g class="bob"><circle cx="230" cy="280" r="20" fill="none" stroke="#fbbf24" stroke-width="6"/><line x1="245" y1="295" x2="268" y2="318" stroke="#fbbf24" stroke-width="9" stroke-linecap="round"/></g>`+
+  txt(400,250,'19 min of login loops → pre-written broadcast went out in 2 min',11.5,'#c4b5fd','middle',1)+
+  `${box(560,280,190,54,'#14532d','#22c55e',8)}${txt(655,305,'ROLLBACK kept 48h',11,'#86efac','middle',1)}${txt(655,322,'old config = passive',10,'#bbf7d0')}`,
+vendor:(n,t)=>bg('gQ','#3a2c0b','#0f172a')+dayTag(n,t)+
+  `${box(80,120,180,70,'#0f766e','#2dd4bf',10)}${txt(170,150,'NORTHBRIDGE',12,'#ccfbf1','middle',1)}${txt(170,170,'homework pack ✔',10,'#99f6e4')}`+
+  `<path class="flow" d="M260 155 h170" stroke="#2dd4bf" stroke-width="3"/><polygon points="430,155 415,147 415,163" fill="#2dd4bf"/>`+
+  `${box(440,110,150,90,'#1e293b','#fbbf24',10)}${txt(515,145,'SAP',24,'#fbbf24','middle',1)}${txt(515,172,'vendor incident',10,'#fde68a')}`+
+  ['repro ✔','isolation ✔','sanitized traces ✔','HONEST priority'].map((s,i)=>`${box(640,105+i*32,140,26,'#16233f','#fbbf24',6)}${txt(710,122+i*32,s,10.5,'#fde68a','middle',1)}`).join('')+
+  `<g class="pulse"><circle cx="515" cy="280" r="26" fill="none" stroke="#fbbf24" stroke-width="3"/><text x="515" y="286" text-anchor="middle" font-size="11" fill="#fde68a" font-weight="bold">wk</text></g>`+
+  txt(515,330,'weekly ping — incidents die of neglect, not resolution',11,'#fde68a','middle',1)+fig(300,330,'#1f3864','DAN'),
+ruleset:(n,t)=>bg('gR','#0b2e1f','#0f172a')+dayTag(n,t)+
+  `<g class="spin"><circle cx="150" cy="170" r="55" fill="none" stroke="#4ade80" stroke-width="14" stroke-dasharray="20 14"/></g>`+
+  `${box(240,110,220,130,'#14532d','#4ade80',10)}
+   ${['ZMM_GR_FAST → fnc GR','ZWM_CNT → fnc CYCLE','fnc CYCLE × fnc INV','= NEW MEDIUM RISK'].map((s,i)=>txt(350,140+i*26,s,11.5,'#bbf7d0','middle',1)).join('')}`+
+  `${box(500,110,240,130,'#16233f','#60a5fa',10)}${txt(620,135,'3-FOR-3 TEST',12,'#bfdbfe','middle',1)}
+   ${chk(530,162,10)+txt(545,167,'both sides → FLAGS',10.5,'#bfdbfe')}${txt(620,192,'one side → silent',10.5,'#bfdbfe')}${txt(620,214,'clean → silent',10.5,'#bfdbfe')}`+
+  `<g class="pulse">${box(290,290,220,44,'#14532d','#22c55e',8)}${txt(400,318,'7 violations nobody knew existed',12,'#86efac','middle',1)}</g>`,
+design:(n,t)=>bg('gS','#1e1b4b','#0f172a')+dayTag(n,t)+
+  ['MANAGER','ROLE OWNER','SECURITY'].map((s,i)=>`${box(80+i*220,120,170,48,'#312e81','#818cf8',10)}${txt(165+i*220,150,s,12,'#c7d2fe','middle',1)}${i<2?`<line x1="${250+i*220}" y1="144" x2="${300+i*220}" y2="144" stroke="#818cf8" stroke-width="3" class="flow"/>`:''}`).join('')+
+  `<path class="flow" d="M165 168 v60 h440 v-60" stroke="#fbbf24" stroke-width="3" fill="none"/>`+
+  `${box(255,230,290,40,'#713f12','#eab308',8)}${txt(400,255,'FALLBACK: agent list empty → security team',11,'#fef3c7','middle',1)}`+
+  txt(400,320,'invisible success: the request that never stalls',12,'#a5b4fc','middle',1)+fig(620,340,'#1f3864','DAN'),
+gate:(n,t)=>bg('gT','#3f1d0b','#0f172a')+dayTag(n,t)+
+  `${box(60,240,60,110,'#57534e','#a8a29e',4)}<g class="tilt"><rect x="110" y="200" width="250" height="18" rx="6" fill="#dc2626"/></g>`+
+  ['runbook','monitoring','access ✔ SoD','rollback','hypercare'].map((s,i)=>`${box(440+i*68,190,56,64,'#14532d','#22c55e',6)}${chk(468+i*68,180,9)}${txt(468+i*68,240,s.split(' ')[0],9,'#86efac','middle',1)}`).join('')+
+  txt(400,110,'GO-LIVE GATE — “If support can’t run it at 3 a.m., it doesn’t go live.”',13,'#fdba74','middle',1)+
+  `<g class="pulse">${box(300,300,200,44,'#7f1d1d','#ef4444',8)}${txt(400,327,'SoD catch: split before go-live',11.5,'#fecaca','middle',1)}</g>`,
+cloud:(n,t)=>bg('gU','#082032','#0f172a')+dayTag(n,t)+
+  `<g class="bob"><ellipse cx="200" cy="130" rx="90" ry="34" fill="#334155"/><ellipse cx="150" cy="105" rx="55" ry="26" fill="#475569"/><ellipse cx="245" cy="102" rx="60" ry="28" fill="#475569"/>${txt(200,138,'BTP Launchpad?',14,'#e2e8f0','middle',1)}</g>`+
+  `${box(90,230,220,110,'#1f3864','#60a5fa',10)}${txt(200,262,'ON-PREM S/4 stays',12,'#bfdbfe','middle',1)}${txt(200,284,'roles · S_SERVICE · catalogs',10,'#93c5fd')}${txt(200,306,'nothing migrates ✔',10,'#86efac')}`+
+  `<path class="flow" d="M200 230 v-60" stroke="#60a5fa" stroke-width="3"/>`+
+  `${box(470,230,280,110,'#16233f','#fbbf24',10)}${txt(610,255,'PILOT — one plant · 60 days',12,'#fde68a','middle',1)}
+   ${['identity SLA ≤ X min','latency ≤ Y s (weakest site)','tickets/user ≤ baseline'].map((s,i)=>chk(492,275+i*18,8)+txt(505,280+i*18,s,10.5,'#fef3c7')).join('')}`+
+  `<g class="pulse">${cross(360,330)}${txt(360,360,'scariest: deprovisioning gap',10.5,'#fca5a5','middle',1)}</g>`,
+msmp:(n,t)=>bg('gV','#022c22','#0f172a')+dayTag(n,t)+
+  `${box(60,90,180,50,'#134e4a','#2dd4bf',10)}${txt(150,121,'MSMP baseline ✔ EXPORTED',11,'#99f6e4','middle',1)}`+
+  ['manager active → primary','vacation + substitute ✔','vacation, no sub → FALLBACK'].map((s,i)=>`${box(300,90+i*56,280,42,i===2?'#14532d':'#134e4a',i===2?'#22c55e':'#2dd4bf',8)}${txt(440,117+i*56,s,11,i===2?'#86efac':'#99f6e4','middle',1)}${i===2?chk(595,111+i*56,10):''}`).join('')+
+  txt(400,290,'ONE change · three simulations · rollback timed < 15 min',12,'#99f6e4','middle',1)+
+  `<g class="pulse"><circle cx="610" cy="340" r="26" fill="none" stroke="#fbbf24" stroke-width="4"/><text x="610" y="346" text-anchor="middle" font-size="12" fill="#fde68a" font-weight="bold">40m</text></g>`+
+  txt(610,385,'Sunday save: routed in 40 min',10.5,'#fde68a','middle',1)+fig(180,330,'#1f3864','DAN'),
+no:(n,t)=>bg('gW','#2e1065','#0f172a')+dayTag(n,t)+
+  `<g class="pulse"><circle cx="170" cy="160" r="52" fill="#7f1d1d" stroke="#ef4444" stroke-width="5"/><text x="170" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">NO</text></g>`+
+  txt(170,240,'standing FF access',11,'#fecaca','middle',1)+
+  `<path class="flow" d="M230 160 h120" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5 6"/>`+
+  `${box(360,110,380,110,'#14532d','#22c55e',12)}
+   ${['empathy first','cite POLICY not preference','attach the DATA','offer the alternative'].map((s,i)=>chk(385,132+i*22,8)+txt(400,137+i*22,s,10.5,'#bbf7d0')).join('')}
+   ${txt(550,150,'ALT: scoped night role',11,'#86efac','middle',1)}${txt(550,172,'+ 15-min EAM fast-lane',11,'#86efac','middle',1)}${txt(550,200,'+ metrics in 2 wks',10,'#bbf7d0','middle',1)}`+
+  txt(400,270,'“Your alternative was better than his ask. That’s the standard.” — Laura',12,'#c4b5fd','middle',1)+fig(660,330,'#1f3864','DAN'),
+suspend:(n,t)=>bg('gX','#111827','#0f172a')+dayTag(n,t)+
+  personRow(70,110,45,15,48,42)+
+  [3,10,22,31,38].map(i=>{const x=70+(i%15)*48,y=110+Math.floor(i/15)*42;return `<g class="pulse"><circle cx="${x}" cy="${y-4}" r="12" fill="#7f1d1d"/><rect x="${x-4}" y="${y-11}" width="8" height="14" rx="2" fill="#fff"/></g>`;}).join('')+
+  txt(400,300,'61 suspended — reversible beats destructive',12.5,'#93c5fd','middle',1)+
+  txt(400,326,'by Monday: 52 reviewed ✔ unlocked — consequences concentrate minds',11.5,'#86efac','middle',1)+
+  txt(400,352,'the rest: HR data problems → data-fix tickets',11.5,'#fca5a5','middle',1),
+watch:(n,t)=>bg('gY','#1a2e05','#0f172a')+dayTag(n,t)+
+  `<circle cx="150" cy="180" r="90" fill="#1a2e05" stroke="#4ade80" stroke-width="3" opacity=".9"/>
+   <circle cx="150" cy="180" r="60" fill="none" stroke="#4ade80" stroke-width="1" opacity=".5"/>
+   <circle cx="150" cy="180" r="30" fill="none" stroke="#4ade80" stroke-width="1" opacity=".5"/>
+   <line class="sweep" x1="150" y1="180" x2="150" y2="95" stroke="#4ade80" stroke-width="3"/>
+   <circle class="blinkL" cx="195" cy="150" r="6" fill="#ef4444"/><circle class="blinkL" style="animation-delay:.6s" cx="115" cy="215" r="6" fill="#fbbf24"/>`+
+  ['SM20 heuristics','FF >4h alert','PFUD daily','KB verified'].map((s,i)=>`${box(330+(i%2)*220,110+Math.floor(i/2)*70,200,54,'#16233f','#4ade80',8)}${chk(350+(i%2)*220,125+Math.floor(i/2)*70,9)}${txt(430+(i%2)*220,144+Math.floor(i/2)*70,s,12,'#bbf7d0','middle',1)}`).join('')+
+  txt(400,300,'closing tickets makes you reliable — preventing them makes you valuable',12,'#a3e635','middle',1)+
+  txt(400,330,'every recurring control: calendar ✔ runbook link ✔ backup name ✔',11,'#86efac','middle',1)+fig(680,330,'#1f3864','DAN'),
+crowd:(n,t)=>bg('gZ','#0b1f3a','#0f172a')+dayTag(n,t)+
+  personRow(60,100,60,15,46,40)+
+  `<path d="M60 320 h690" stroke="#334155" stroke-width="4"/><path d="M60 320 l14 26 v40 h-28 v-40 z" fill="#7f1d1d"/>`+txt(60,395,'contract end = access end',10,'#fca5a5')+
+  `${chk(340,345,13)}${txt(365,350,'SUIM diff vs source = mechanical, not eyeballs',12,'#86efac')}`+
+  `${box(560,300,190,50,'#14532d','#22c55e',8)}${txt(655,320,'validated extract ✔',11,'#86efac','middle',1)}${txt(655,338,'versioned = evidence',10,'#bbf7d0','middle',1)}`,
+calendar:(n,t)=>bg('gAA','#3a0ca3','#0f172a')+dayTag(n,t)+
+  `${box(90,100,220,180,'#f8fafc','#cbd5e1',10)}<rect x="90" y="100" width="220" height="36" rx="10" fill="#dc2626"/>${txt(200,124,'MONTH-END CLOSE',12,'#fff','middle',1)}
+   ${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${110+c*50}" y="${152+r*40}" width="40" height="30" rx="4" fill="${r===1&&c===2?'#fee2e2':'#e2e8f0'}"/>`).join('')).join('')}
+   <circle cx="215" cy="197" r="15" fill="none" stroke="#dc2626" stroke-width="3"/><line x1="215" y1="184" x2="215" y2="210" stroke="#dc2626" stroke-width="2"/><line x1="202" y1="197" x2="228" y2="197" stroke="#dc2626" stroke-width="2"/>`+
+  `${box(380,120,380,90,'#16233f','#a78bfa',10)}${txt(570,150,'HYPERCARE RULES',13,'#c4b5fd','middle',1)}
+   ${['priority by POLICY','fix forward — no refactor','document in parallel','verify by PHONE'].map((s,i)=>chk(400,170+i*20,7)+txt(413,175+i*20,s,10.5,'#ddd6fe')).join('')}`+
+  `<g class="bob"><circle cx="470" cy="290" r="22" fill="#14532d" stroke="#22c55e" stroke-width="3"/><path d="M460 290 l7 7 l14 -14" stroke="#fff" stroke-width="4" fill="none"/></g>`+
+  txt(470,340,'user verified live on the call',10.5,'#86efac','middle',1)+
+  `${box(560,270,180,44,'#713f12','#eab308',8)}${txt(650,288,'refactor? → JAN ticket',10.5,'#fef3c7','middle',1)}${txt(650,304,'resist temptation ✔',10,'#fde68a','middle',1)}`,
+shadow:(n,t)=>bg('gAB','#0c1b33','#0f172a')+dayTag(n,t)+
+  screen(120,120,260,150,`${txt(250,160,'TICKET: user locked',12,'#93c5fd','middle',1)}${txt(250,190,'→ identity call ✔',11,'#86efac','middle',1)}${txt(250,215,'→ SU01 unlock + policy',11,'#86efac','middle',1)}${txt(250,240,'→ documentation…',11,'#fbbf24','middle',1)}`)+
+  fig(200,330,'#1f3864','TRAINEE')+fig(430,330,'#6d28d9','MENTOR (silent)')+
+  `${box(500,120,220,60,'#16233f','#fbbf24',10)}${txt(610,145,'“I need a hint.”',12,'#fde68a','middle',1)}${txt(610,165,'asking early > guessing long',10,'#fde68a','middle',1)}`+
+  txt(400,390,'one specific praise · ONE correction · evidence quality note',11,'#93c5fd','middle',1),
+artifacts:(n,t)=>bg('gAC','#1c0f2e','#0f172a')+dayTag(n,t)+
+  `${box(80,110,200,120,'#f8fafc','#cbd5e1',8)}${txt(180,140,'LANDSCAPE',12,'#1f3864','middle',1)}${['S4D Q P ✔','GRC ✔','certs dated ✔'].map((s,i)=>txt(180,165+i*18,s,10,'#475569','middle',1)).join('')}`+
+  `${box(300,110,200,120,'#f8fafc','#cbd5e1',8)}${txt(400,140,'ESCALATION CARD',11,'#7c2d12','middle',1)}${txt(400,162,'P1 → bridge',10,'#475569')}${txt(400,180,'SoD → risk owner',10,'#475569')}${txt(400,198,'unsure → ASK',10,'#475569')}`+
+  `${box(520,110,200,120,'#f8fafc','#cbd5e1',8)}${txt(620,140,'RACI',12,'#1e7e34','middle',1)}${['every task:','a NAMED','accountable'].map((s,i)=>txt(620,165+i*16,s,10,'#475569','middle',1)).join('')}`+
+  [180,400,620].map(x=>chk(x,105,12)).join('')+
+  txt(400,280,'the senior’s kit — print, verify, laminate',12.5,'#c4b5fd','middle',1)+
+  txt(400,308,'“Paper doesn’t crash at 6 a.m.”',12,'#a78bfa','middle',1)+fig(660,330,'#1f3864','DAN'),
+chart:(n,t)=>bg('gAD','#132a13','#0f172a')+dayTag(n,t)+
+  [0,1,2,3,4,5].map(i=>`<rect x="${120+i*90}" y="${300-(i*32+30)}" width="50" height="${i*32+30}" fill="${i===5?'#22c55e':'#166534'}" rx="4" class="bob" style="animation-delay:${i*.2}s"/>`).join('')+
+  `<path d="M130 270 L670 110" stroke="#fbbf24" stroke-width="3" class="flow"/>`+
+  `<polygon points="400,70 340,105 460,105" fill="#1f3864"/><rect x="340" y="105" width="120" height="10" rx="4" fill="#fbbf24"/>`+
+  txt(400,140,'GRADUATION',13,'#86efac','middle',1)+
+  txt(400,320,'410 tickets · 1 P1 · 1 incident closed · 3 watchtowers · 2 policies',11.5,'#bbf7d0','middle',1)+
+  txt(400,345,'a junior sees a ticket — a senior sees the CLASS of tickets',11.5,'#fde68a','middle',1)+
+  txt(400,370,'and kills it at the source. Welcome to the team.',11.5,'#fde68a','middle',1)+
+  [0,1,2,3,4,5,6,7,8].map(i=>`<rect class="confetti" style="animation-delay:${i*.35}s" x="${100+i*75}" y="20" width="8" height="8" fill="${['#ef4444','#fbbf24','#22c55e','#60a5fa'][i%4]}"/>`).join(''),
+};
+
+/* ---------- the 30-day script ---------- */
+const DAYS = [
+{n:1,t:"Day One — Your First Standup and Your First Ticket",s:"office",l:[
+["DAN","Day One at Meridian Global Foods. Fourteen thousand employees run their business on the systems my team protects."],
+["DAN","First rule: open the ticket queue before email. Sort by SLA. Forty tickets — one P2 carried over from Pune."],
+["PRIYA","Standup. Sixty seconds. What did you close, what are you carrying, what do you need?"],
+["DAN","A failed batch job, a locked user, a five-part handoff. Quiet heroics — that's the job."]]},
+{n:2,t:"Day Two — Anatomy of an Access Request",s:"grc",l:[
+["DAN","Day Two. A new hire needs access. In GRC, the request travels the ARM workflow — BRF+ rules decide who approves it."],
+["DAN","Manager, then role owner. No critical role moves without the owner's eyes on it."],
+["TOM","Identity verified. Provisioning... green. Verified in SU01 — roles present, validity correct."],
+["DAN","One request sent back — a contractor with no end date. Garbage in, garbage in forever."]]},
+{n:3,t:"Day Three — Fire at the Denver Plant",s:"plant",l:[
+["DAN","Day Three. 5:47 a.m. — Denver plant is down. Forty trucks waiting. P1 bridge."],
+["PRIYA","Facts on the bridge. An owner for every fact. Dan — access angle."],
+["DAN","A firefighter ID gets the plant posting again in six minutes — reason code, controller approval, fully logged."],
+["DAN","The real fix: a transport broke a derived role. Every incident ends in a runbook update."]]},
+{n:4,t:"Day Four — The Missing Authorization",s:"debug",l:[
+["DAN","Day Four. Not authorized — the classic ticket. SU53 shows the first failure; the trace shows them all."],
+["DAN","Reproduce in QAS. SE93, PFCG, SU24. Build in DEV, peer review, UAT by the real user — in writing."],
+["DAN","Five gates: build, review, UAT, approved change, production verification. No exceptions for small changes — small changes break big systems."]]},
+{n:5,t:"Day Five — The Diplomat's Day: SoD",s:"scales",l:[
+["DAN","Day Five. Segregation of Duties. Four hundred twelve violations — thirty-eight of them new this month."],
+["LAURA","He holds buyer AND inventory adjustment? Split it. Remediate — don't mitigate."],
+["DAN","Every accepted risk needs a named control, a named owner, and an expiry date. Without those three, it's theater."]]},
+{n:6,t:"Day Six — On-Call Craft",s:"server",l:[
+["DAN","Day Six, weekend on-call. Failed jobs in SM37, a dead session's locks in SM12, dumps in ST22."],
+["DAN","SM12 is a loaded gun — verify owner and transaction before you touch anything."],
+["DAN","Twenty-five minutes, queue calm, one knowledge-base article richer."]]},
+{n:7,t:"Day Seven — Study Day",s:"book",l:[
+["DAN","Day Seven. Rest — but a senior's brain keeps a low-grade scanner running: notes, caching behavior, tomorrow's questions."]]},
+{n:8,t:"Day Eight — Role Architecture",s:"roles",l:[
+["DAN","Day Eight. Role architecture: one master role, derived copies per plant — organizational levels only."],
+["DAN","Composites for job positions. And usage data from SUIM beats memory — always."],
+["DAN","Peer review catches what checklists miss. Markus found my missing display transactions."]]},
+{n:9,t:"Day Nine — Fiori: Why Can't I See My App?",s:"fiori",l:[
+["DAN","Day Nine. I can't see my app. Four gates: intent, catalog, ICF node, S_SERVICE."],
+["SOFIA","FLIA tells you exactly where the chain breaks. Watch — fifteen minutes."],
+["DAN","One function, one catalog. God-catalogs kill performance and hide segregation-of-duties."]]},
+{n:10,t:"Day Ten — Fiori Caches and the Custom App Gate",s:"cache",l:[
+["DAN","Day Ten. Blank launchpads at noon — the cache sandwich: browser, front-end server, backend."],
+["DAN","Invalidate global caches — and announce it first. Then verify with two affected users. Fixed for me is not fixed."],
+["SOFIA","Custom app works in QAS, dies in production? If it isn't in the transport, it isn't in production."]]},
+{n:11,t:"Day Eleven — Firefighter Audit Prep",s:"audit",l:[
+["DAN","Day Eleven. Firefighter audit prep. Every session log re-read line by line."],
+["DAN","One session stepped outside its reason code — read-only, but out of scope. We report it ourselves."],
+["DAN","Concealment is the only unforgivable sin. Self-identification is rewarded."]]},
+{n:12,t:"Day Twelve — Recertification: The Annual Tide",s:"recert",l:[
+["DAN","Day Twelve. Recertification season — nineteen hundred users, four hundred managers, two weeks."],
+["DAN","The ladder: reminders, then a friendly nudge, then skip-level with names, then consequences — all announced in advance."],
+["DAN","One manager approved everything in four minutes. We called — with usage data, not accusations."]]},
+{n:13,t:"Day Thirteen — Technical Users and RFC Hygiene",s:"rfc",l:[
+["DAN","Day Thirteen. Plumbing: six dialog users sitting inside RFC destinations — audit findings waiting to happen."],
+["MARKUS","RFC logons are System users with scoped S-RFC. An over-broad RFC user is remote SAP all."],
+["DAN","And PFUD — when the role changed but nothing happened, user comparison is the answer."]]},
+{n:14,t:"Day Fourteen — Freeze Season",s:"freeze",l:[
+["DAN","Day Fourteen. Freeze season. Emergency means broken NOW or the law is at risk — not we want it sooner."],
+["DAN","The dance: incident ticket first, fix in DEV, regression scope, written UAT, emergency change, two approvals, verify by phone."]]},
+{n:15,t:"Day Fifteen — The Password-Sharing Incident",s:"incident",l:[
+["DAN","Day Fifteen. A shared night-shift password. Security incident — and the first six hours matter most."],
+["DAN","Evidence first: SM20, change documents, role snapshots — THEN containment. Disable, not lock."],
+["DAN","Root cause: slow onboarding manufactured a workaround. We fix the process, not just the people."]]},
+{n:16,t:"Day Sixteen — SSO Certificate Renewal",s:"sso",l:[
+["DAN","Day Sixteen. Certificate renewal night. Stage, pilot, cut over, monitor, rollback ready."],
+["SOFIA","Nineteen minutes of login loops from stale browser cookies. The broadcast was pre-written — it went out in two minutes."]]},
+{n:17,t:"Day Seventeen — Going to SAP",s:"vendor",l:[
+["DAN","Day Seventeen. Going to SAP: reproducible case, scope isolation, regression marker, sanitized traces, honest priority."],
+["DAN","Then the hard part — keeping the incident alive: weekly pings, a named owner, a verification plan."]]},
+{n:18,t:"Day Eighteen — Ruleset Surgery",s:"ruleset",l:[
+["DAN","Day Eighteen. Ruleset surgery: twenty-three custom transactions taught to the risk engine."],
+["DAN","Three-for-three testing: both sides flags, one side silent, clean silent — in DEV and QAS."],
+["DAN","Result: seven violations nobody knew existed. That's operating GRC — not administering it."]]},
+{n:19,t:"Day Nineteen — Design Day",s:"design",l:[
+["DAN","Day Nineteen. Design work: MSMP fallback paths, so requests never stall when an approver vanishes."],
+["DAN","The best support work removes whole classes of tickets — the work that never happens."]]},
+{n:20,t:"Day Twenty — The Go-Live Gate",s:"gate",l:[
+["DAN","Day Twenty. The go-live gate: runbook, monitoring, access model, rollback, hypercare."],
+["PRIYA","If Dan's team can't run it at 3 a.m., it doesn't go live. Fix it."],
+["DAN","The gate caught a segregation-of-duties pair before go-live. One catch pays for the whole gate."]]},
+{n:21,t:"Day Twenty-one — BTP or Not BTP",s:"cloud",l:[
+["DAN","Day Twenty-one. BTP or not BTP? Connectivity, identity SLA, failure modes, cost."],
+["DAN","The scariest sentence: a deprovisioning gap. Recommendation: pilot one plant, success criteria locked in advance."]]},
+{n:22,t:"Day Twenty-two — MSMP Under the Knife",s:"msmp",l:[
+["DAN","Day Twenty-two. MSMP under the knife. Baseline export first — one change, three simulations, rollback timed."],
+["DAN","Sunday night: a plant manager's approval routed in forty minutes instead of Monday. Invisible success."]]},
+{n:23,t:"Day Twenty-three — The Professional No",s:"no",l:[
+["DAN","Day Twenty-three. A VP wants standing firefighter access. The answer is no — with an alternative attached."],
+["DAN","Empathy, policy, data, alternative. The night role plus a fifteen-minute firefighting fast-lane beat the original ask."],
+["LAURA","Your alternative was better than his ask. That's the standard."]]},
+{n:24,t:"Day Twenty-four — Campaign Closeout",s:"suspend",l:[
+["DAN","Day Twenty-four. Recertification deadline. Sixty-one unreviewed users — suspended, not deleted. Reversible beats destructive."],
+["DAN","By Monday, fifty-two reviewed and unlocked. The rest were HR data problems. Every security process becomes a data-quality process."]]},
+{n:25,t:"Day Twenty-five — Preventive Engineering",s:"watch",l:[
+["DAN","Day Twenty-five. Preventive engineering: SM20 heuristics, firefighter session alerts, daily user comparison, knowledge-base hygiene."],
+["DAN","Closing tickets makes you reliable. Preventing them makes you valuable. Do both."]]},
+{n:26,t:"Day Twenty-six — Mass Provisioning",s:"crowd",l:[
+["DAN","Day Twenty-six. Sixty temps by Friday. Validated source data, one pre-approved composite, an ARM trail per user, a mechanical diff to verify."],
+["DAN","Every temp gets an expiry date. The cliff is real."]]},
+{n:27,t:"Day Twenty-seven — Close-Week Hypercare",s:"calendar",l:[
+["DAN","Day Twenty-seven. Month-end close — hypercare. Priority by policy, fix forward, document in parallel, verify by phone."],
+["DAN","Twenty-five minutes, accountants back to posting — and the refactor temptation politely written into a January ticket."]]},
+{n:28,t:"Day Twenty-eight — Reverse Shadowing",s:"shadow",l:[
+["DAN","Day Twenty-eight. Reverse shadowing: the trainee drives, and I only speak up to prevent breakage."],
+["DAN","I need a hint — at minute twenty — is senior behavior. Asking early beats guessing long."]]},
+{n:29,t:"Day Twenty-nine — The Senior's Kit",s:"artifacts",l:[
+["DAN","Day Twenty-nine. The senior's kit: a one-page landscape, a laminated escalation card, a RACI with real names."],
+["DAN","Paper doesn't crash at 6 a.m."]]},
+{n:30,t:"Day Thirty — Graduation",s:"chart",l:[
+["DAN","Day Thirty. Retrospective: four hundred ten tickets, one P1, one security incident closed, three watchtowers built, two policies signed."],
+["PRIYA","The team isn't the seven of us. It's the runbooks, the handoffs, the habits."],
+["DAN","A junior sees a ticket. A senior sees the class of tickets — and kills it at the source. Welcome to the team."]]},
+];
+
+/* ---------- narration engine ---------- */
+const svg=document.getElementById('svg'), cap=document.getElementById('caption'),
+      spk=document.getElementById('speaker'), chipsEl=document.getElementById('days'),
+      bar=document.getElementById('bar');
+const SPKCLR={DAN:'#1f3864',PRIYA:'#6d28d9',MARKUS:'#334155',SOFIA:'#0e7490',LAURA:'#b45309',TOM:'#0f766e'};
+let di=0, li=0, playing=false, typeTimer=null, guardTimer=null, voices=[];
+const synth=window.speechSynthesis||null;
+
+function buildChips(){chipsEl.innerHTML=DAYS.map((d,i)=>`<div class="chip" data-i="${i}">${d.n}</div>`).join('');
+  chipsEl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{stopSpeak();di=+c.dataset.i;li=0;speakLine();});}
+function paintChips(){chipsEl.querySelectorAll('.chip').forEach((c,i)=>{
+  c.classList.toggle('cur',i===di);c.classList.toggle('done',i<di);});}
+function renderDay(){svg.innerHTML=SCENES[DAYS[di].s](DAYS[di].n,DAYS[di].t);paintChips();
+  bar.style.width=((di)/DAYS.length*100)+'%';}
+function typewrite(text){clearInterval(typeTimer);cap.innerHTML='<span class="cursor"> </span>';
+  let i=0;typeTimer=setInterval(()=>{i++;cap.innerHTML=text.slice(0,i)+'<span class="cursor"> </span>';
+  if(i>=text.length)clearInterval(typeTimer);},28);}
+function estSeconds(t){return Math.max(2.5, t.split(/\s+/).length*0.5/(+document.getElementById('rate').value));}
+function stopSpeak(){if(synth)synth.cancel();clearTimeout(guardTimer);clearInterval(typeTimer);}
+function speakLine(){
+  const who=DAYS[di].l[li][0], text=DAYS[di].l[li][1];
+  spk.textContent=who;spk.style.background=SPKCLR[who]||'#1f3864';
+  typewrite(text);renderDay();
+  const done=()=>{guardTimer=setTimeout(nextLine,600);};
+  if(synth && !document.getElementById('mute').checked && voices.length){
+    const u=new SpeechSynthesisUtterance(text);
+    const v=document.getElementById('voice');u.voice=voices[+v.selectedIndex]||null;
+    u.rate=+document.getElementById('rate').value;u.pitch=1;
+    u.onend=done;synth.cancel();synth.speak(u);
+    guardTimer=setTimeout(()=>{if(!synth.speaking)done();}, estSeconds(text)*1000*1.6+2000);
+  }else{guardTimer=setTimeout(done, Math.min(estSeconds(text),6)*1000);}
+}
+function nextLine(){li++;
+  if(li>=DAYS[di].l.length){bar.style.width=((di+1)/DAYS.length*100)+'%';
+    if(document.getElementById('auto').checked && di<DAYS.length-1){di++;li=0;speakLine();}
+    else{playing=false;document.getElementById('btnPlay').textContent='▶ Play';}}
+  else speakLine();}
+document.getElementById('btnPlay').onclick=()=>{playing=!playing;
+  document.getElementById('btnPlay').textContent=playing?'⏸ Pause':'▶ Play';
+  if(playing){if(synth)synth.resume();speakLine();}else{stopSpeak();}};
+document.getElementById('btnNext').onclick=()=>{stopSpeak();di=Math.min(di+1,DAYS.length-1);li=0;speakLine();};
+document.getElementById('btnPrev').onclick=()=>{stopSpeak();di=Math.max(di-1,0);li=0;speakLine();};
+document.getElementById('btnReplay').onclick=()=>{stopSpeak();li=0;speakLine();};
+document.getElementById('btnStop').onclick=()=>{stopSpeak();playing=false;document.getElementById('btnPlay').textContent='▶ Play';};
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>v.lang.startsWith('en'));
+  if(!voices.length)voices=synth.getVoices();
+  document.getElementById('voice').innerHTML=voices.map((v,i)=>`<option>${v.name} (${v.lang})</option>`).join('');}
+if(synth){synth.onvoiceschanged=loadVoices;loadVoices();}
+renderDay();buildChips();paintChips();
+spk.textContent='NARRATOR';spk.style.background='#1f3864';
+cap.innerHTML='Press <b>▶ Play</b> — the 30-day story narrates itself with voice and animation. Pick any day below, or let it run.';
+</script>
+</body>
+</html>
