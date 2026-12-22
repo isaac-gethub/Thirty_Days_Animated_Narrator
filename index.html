@@ -7,40 +7,54 @@
 <style>
   :root{ --ink:#1f2937; --paper:#f8fafc; --brand:#1f3864; --accent:#c0392b; --ok:#1e7e34; }
   *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; overflow:hidden;}
   body{font-family:'Segoe UI',Calibri,Arial,sans-serif; background:#0f172a; color:var(--ink);}
-  #app{max-width:980px; margin:0 auto; padding:14px;}
-  header{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-    background:linear-gradient(90deg,#16233f,#1f3864); color:#fff; padding:12px 18px; border-radius:12px;}
-  header h1{font-size:20px; letter-spacing:.5px;}
-  header .sub{font-size:12px; opacity:.75;}
-  #stage{position:relative; width:100%; aspect-ratio: 16/8.2; background:#0b1120; border-radius:12px;
-    margin-top:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.45);}
+  #app{max-width:1100px; margin:0 auto; padding:6px; height:100vh; height:100dvh; display:flex; flex-direction:column; gap:6px;}
+  header{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    background:linear-gradient(90deg,#16233f,#1f3864); color:#fff; padding:6px 10px; border-radius:10px;}
+  header h1{font-size:15px; letter-spacing:.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  header .sub{display:none; font-size:11px; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #stage{position:relative; flex:1 1 auto; min-height:0; width:100%; background:#0b1120; border-radius:10px; overflow:hidden;}
   #stage svg{width:100%; height:100%; display:block;}
-  #captionWrap{background:var(--paper); border-radius:12px; margin-top:12px; padding:14px 16px; min-height:92px;
-    box-shadow:0 3px 12px rgba(0,0,0,.25); border-left:6px solid var(--brand);}
-  #speaker{font-size:11px; font-weight:700; letter-spacing:1px; padding:3px 10px; border-radius:20px;
-    color:#fff; display:inline-block; margin-bottom:6px;}
-  #caption{font-size:19px; line-height:1.45; min-height:56px;}
+  #captionWrap{flex:0 0 auto; height:116px; overflow:auto; background:var(--paper); border-radius:10px; padding:8px 10px;
+    border-left:6px solid var(--brand);}
+  #speaker{font-size:11px; font-weight:700; letter-spacing:.6px; padding:3px 10px; border-radius:20px;
+    color:#fff; display:inline-block; margin-bottom:4px;}
+  #caption{font-size:15px; line-height:1.35;}
   #caption .cursor{display:inline-block; width:2px; background:var(--brand); animation:blink 1s steps(1) infinite;}
+  #caption .hint{display:block; margin-top:4px; font-size:13px; font-weight:700; color:#b45309;}
   @keyframes blink{50%{opacity:0}}
-  #controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px;
-    background:#16233f; padding:10px 12px; border-radius:12px;}
+  #controls{flex:0 0 auto; position:relative; display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    background:#16233f; padding:6px 8px; border-radius:10px;}
   button,select{background:#27406e; color:#fff; border:1px solid #3b5a94; border-radius:8px;
-    padding:8px 12px; font-size:13px; cursor:pointer;}
+    padding:8px 10px; font-size:13px; cursor:pointer;}
   button:hover{background:#33507f;}
   button.primary{background:#c0392b; border-color:#e74c3c; font-weight:700;}
   button.primary:hover{background:#e74c3c;}
-  label.chk{font-size:12px; color:#cbd5e1; display:flex; align-items:center; gap:4px;}
-  input[type=range]{width:90px;}
-  #days{display:grid; grid-template-columns:repeat(15,1fr); gap:5px; margin-top:12px;}
-  .chip{background:#1e293b; color:#94a3b8; border:1px solid #334155; border-radius:7px; padding:6px 0;
-    font-size:12px; text-align:center; cursor:pointer;}
+  #btnCont{background:#e8710a; border-color:#ffb86b; color:#fff; font-weight:700; flex:1 1 150px; text-align:center;}
+  #btnCont:disabled{background:#1e293b; border-color:#334155; color:#64748b; cursor:default;}
+  #btnCont.go{animation:pulse 1.3s ease-in-out infinite;}
+  #opts{display:none; position:absolute; right:6px; bottom:calc(100% + 6px); z-index:5; background:#0f1b33; border:1px solid #3b5a94;
+    border-radius:10px; padding:10px; width:min(300px,92vw); box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  #opts.on{display:block;}
+  #opts label{display:flex; align-items:center; gap:8px; font-size:13px; color:#cbd5e1; margin-bottom:8px;}
+  #opts select{width:100%;} #opts p{font-size:11px; color:#94a3b8; margin-top:6px;}
+  input[type=range]{flex:1;}
+  #days{flex:0 0 auto; display:grid; grid-template-columns:repeat(16,1fr); gap:3px;}
+  .chip{background:#1e293b; color:#94a3b8; border:1px solid #334155; border-radius:6px; padding:4px 0;
+    font-size:11px; text-align:center; cursor:pointer;}
   .chip:hover{border-color:#60a5fa; color:#e2e8f0;}
   .chip.done{background:#14532d; color:#86efac; border-color:#22c55e;}
   .chip.cur{background:#c0392b; color:#fff; border-color:#e74c3c; font-weight:700;}
-  #progress{height:5px; background:#1e293b; border-radius:4px; margin-top:12px; overflow:hidden;}
+  .chip.cast{grid-row:span 2; display:flex; align-items:center; justify-content:center; font-weight:700; color:#e2e8f0;}
+  #progress{flex:0 0 auto; height:4px; background:#1e293b; border-radius:4px; overflow:hidden;}
   #bar{height:100%; width:0%; background:linear-gradient(90deg,#c0392b,#e67e22); transition:width .4s;}
-  footer{color:#64748b; font-size:11px; margin-top:10px; text-align:center;}
+  @media(min-width:600px){ #app{padding:10px; gap:8px;} header h1{font-size:18px;} header .sub{display:block;}
+    #captionWrap{height:100px; padding:10px 14px;} #caption{font-size:17px;} }
+  @media(min-width:880px){ #days{grid-template-columns:repeat(31,1fr);} .chip.cast{grid-row:auto;}
+    #captionWrap{height:96px;} #caption{font-size:19px;} button,select{padding:8px 12px;} }
+  @media(max-width:599px) and (orientation:portrait){ #stage{flex:0 0 auto; aspect-ratio:800/410;} #captionWrap{flex:1 1 auto; height:auto; min-height:0;} #caption{font-size:17px;} }
+  @media(max-height:520px){ header{display:none;} #captionWrap{height:78px;} #caption{font-size:14px;} }
   .bob{animation:bob 2.6s ease-in-out infinite;}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   .blinkL{animation:blinkL 1.4s steps(1) infinite;}
@@ -74,29 +88,32 @@
 <body>
 <div id="app">
   <header>
-    <div>
+    <div style="min-width:0">
       <h1>⛏ THIRTY DAYS IN THE TRENCHES</h1>
-      <div class="sub">An animated narrator — SAP GRC · Security · Fiori operational support · press ▶ Play and the story tells itself</div>
+      <div class="sub">An animated narrator · SAP GRC, Security and Fiori operational support</div>
     </div>
-    <div style="font-size:11px;opacity:.7">Meridian Global Foods · NorthBridge Consulting</div>
+    <div style="font-size:11px;opacity:.7;white-space:nowrap">Meridian Global Foods</div>
   </header>
   <div id="stage"><svg id="svg" viewBox="0 0 800 410" preserveAspectRatio="xMidYMid meet"></svg></div>
-  <div id="captionWrap"><span id="speaker">DAN</span><div id="caption"></div></div>
+  <div id="captionWrap"><span id="speaker">NARRATOR</span><div id="caption"></div></div>
   <div id="controls">
     <button class="primary" id="btnPlay">▶ Play</button>
-    <button id="btnPrev">⏮ Day</button>
-    <button id="btnNext">⏭ Day</button>
-    <button id="btnReplay">↻ Replay</button>
-    <button id="btnStop">■ Stop</button>
-    <label class="chk"><input type="checkbox" id="auto" checked> auto-advance days</label>
-    <label class="chk"><input type="checkbox" id="mute"> mute</label>
-    <label class="chk">speed <input type="range" id="rate" min="0.7" max="1.4" step="0.1" value="1.0"></label>
-    <select id="voice"><option>loading voices…</option></select>
+    <button id="btnCont" disabled>Continue</button>
+    <button id="btnPrev" title="Previous day">⏮ Day</button>
+    <button id="btnNext" title="Next day">⏭ Day</button>
+    <button id="btnReplay" title="Replay this day">↻ Replay</button>
+    <button id="btnOpts" title="Sound and voice">⚙ Sound</button>
+    <div id="opts">
+      <label><input type="checkbox" id="mute"> Mute the voice</label>
+      <label>Speed <input type="range" id="rate" min="0.7" max="1.4" step="0.1" value="1.0"></label>
+      <select id="voice"><option>loading voices…</option></select>
+      <p>Voice narration works best in Chrome or Edge. Day 3 contains a pre-dawn P1, so set the volume accordingly.</p>
+    </div>
   </div>
   <div id="days"></div>
   <div id="progress"><div id="bar"></div></div>
-  <footer>Tip: best in Chrome/Edge for voice narration · Day 3 contains a pre-dawn P1 — volume accordingly.</footer>
 </div>
+
 <script>
 function fig(x,y,c,label,anim){return `<g class="${anim||'bob'}" style="animation-delay:${(x%3)*.4}s">
   <circle cx="${x}" cy="${y-46}" r="13" fill="#f1c27d"/><rect x="${x-16}" y="${y-33}" width="32" height="40" rx="9" fill="${c}"/>
@@ -453,57 +470,111 @@ const DAYS = [
 ["DAN","A junior sees a ticket. A senior sees the class of tickets — and kills it at the source. Welcome to the team."]]},
 ];
 
-/* ---------- narration engine ---------- */
-const svg=document.getElementById('svg'), cap=document.getElementById('caption'),
-      spk=document.getElementById('speaker'), chipsEl=document.getElementById('days'),
-      bar=document.getElementById('bar');
-const SPKCLR={DAN:'#1f3864',PRIYA:'#6d28d9',MARKUS:'#334155',SOFIA:'#0e7490',LAURA:'#b45309',TOM:'#0f766e'};
-let di=0, li=0, playing=false, typeTimer=null, guardTimer=null, voices=[];
+/* ---------- narration engine (v2: one screen, cast list, names spoken, Continue between speakers and days) ---------- */
+const $id=i=>document.getElementById(i);
+const svg=$id('svg'), cap=$id('caption'), spk=$id('speaker'), chipsEl=$id('days'), bar=$id('bar'),
+      btnPlay=$id('btnPlay'), btnCont=$id('btnCont'), muteEl=$id('mute'), rateEl=$id('rate'), voiceEl=$id('voice');
+const CAST={
+ DAN:{name:'Dan Reyes',role:'Senior SAP GRC, Security and Fiori consultant',org:'NorthBridge Consulting',note:'He tells the story.',c:'#1f3864'},
+ PRIYA:{name:'Priya Raghavan',role:'Engagement lead and Dan\'s supervisor',org:'NorthBridge Consulting',c:'#6d28d9'},
+ MARKUS:{name:'Markus Weber',role:'Basis and security, level 3 support',org:'NorthBridge support team',c:'#334155'},
+ SOFIA:{name:'Sofia Almeida',role:'Fiori consultant, based in Lisbon',org:'NorthBridge support team',c:'#0e7490'},
+ LAURA:{name:'Laura Kim',role:'Client Security Lead',org:'Meridian Global Foods',c:'#b45309'},
+ TOM:{name:'Tom Bradley',role:'Client security administrator',org:'Meridian Global Foods',c:'#0f766e'}};
+const ORDER=['DAN','PRIYA','MARKUS','SOFIA','LAURA','TOM'];
+const who=k=>CAST[k]||{name:k.charAt(0)+k.slice(1).toLowerCase(),role:'',org:'',c:'#1f3864'};
+let di=-1, li=0, ci=0, playing=false, started=false, waiting=null, typeTimer=null, guardTimer=null, gapTimer=null,
+    voices=[], tok=0, lastText='', heard={};
 const synth=window.speechSynthesis||null;
 
-function buildChips(){chipsEl.innerHTML=DAYS.map((d,i)=>`<div class="chip" data-i="${i}">${d.n}</div>`).join('');
-  chipsEl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{stopSpeak();di=+c.dataset.i;li=0;speakLine();});}
-function paintChips(){chipsEl.querySelectorAll('.chip').forEach((c,i)=>{
-  c.classList.toggle('cur',i===di);c.classList.toggle('done',i<di);});}
-function renderDay(){svg.innerHTML=SCENES[DAYS[di].s](DAYS[di].n,DAYS[di].t);paintChips();
-  bar.style.width=((di)/DAYS.length*100)+'%';}
-function typewrite(text){clearInterval(typeTimer);cap.innerHTML='<span class="cursor"> </span>';
+function wrapWords(s,n){const out=[];let cur='';s.split(' ').forEach(w=>{if((cur+' '+w).trim().length>n){out.push(cur);cur=w}else cur=(cur+' '+w).trim()});if(cur)out.push(cur);return out;}
+function castScene(hi){let s=bg('gcast','#16233f','#0b1120')+txt(400,36,'THE PEOPLE YOU WILL HEAR',17,'#93c5fd','middle',1)+
+  txt(400,58,'Six people speak. The story pauses when each one finishes, and at the end of each day.',12,'#cbd5e1');
+  ORDER.forEach((k,i)=>{const p=CAST[k],x=28+(i%3)*254,y=78+Math.floor(i/3)*158,on=i===hi;
+   s+=`<rect x="${x}" y="${y}" width="236" height="146" rx="10" fill="#111c33" stroke="${on?'#ffb86b':'#334155'}" stroke-width="${on?4:2}"/>`;
+   s+=`<circle cx="${x+34}" cy="${y+34}" r="15" fill="#f1c27d"/><rect x="${x+16}" y="${y+50}" width="36" height="38" rx="9" fill="${p.c}"/>`;
+   s+=txt(x+66,y+34,p.name,17,'#ffffff','start',1);
+   wrapWords(p.role,26).forEach((ln,j)=>{s+=txt(x+66,y+56+j*16,ln,12.5,'#e2e8f0','start')});
+   s+=txt(x+16,y+112,p.org,11.5,'#93c5fd','start',1);
+   if(p.note)s+=txt(x+16,y+132,p.note,11.5,'#fbbf24','start');});
+  return s;}
+function buildChips(){chipsEl.innerHTML='<div class="chip cast" data-i="-1">Cast</div>'+DAYS.map((d,i)=>`<div class="chip" data-i="${i}">${d.n}</div>`).join('');
+  chipsEl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>jump(+c.dataset.i));}
+function paintChips(){chipsEl.querySelectorAll('.chip').forEach(c=>{const i=+c.dataset.i;
+  c.classList.toggle('cur',i===di);c.classList.toggle('done',i>=0&&i<di);});}
+function setBar(extra){bar.style.width=(Math.max(0,di+(extra||0))/DAYS.length*100)+'%';}
+function renderDay(){svg.innerHTML=SCENES[DAYS[di].s](DAYS[di].n,DAYS[di].t);paintChips();setBar(0);}
+function setSpeaker(k){const p=who(k);spk.textContent=p.name.toUpperCase()+(p.role?' · '+p.role:'');spk.style.background=p.c;}
+function showText(text,hint){clearInterval(typeTimer);lastText=text;cap.innerHTML=text+(hint?'<span class="hint">'+hint+'</span>':'');}
+function typewrite(text){clearInterval(typeTimer);lastText=text;cap.innerHTML='<span class="cursor"> </span>';
   let i=0;typeTimer=setInterval(()=>{i++;cap.innerHTML=text.slice(0,i)+'<span class="cursor"> </span>';
   if(i>=text.length)clearInterval(typeTimer);},28);}
-function estSeconds(t){return Math.max(2.5, t.split(/\s+/).length*0.5/(+document.getElementById('rate').value));}
-function stopSpeak(){if(synth)synth.cancel();clearTimeout(guardTimer);clearInterval(typeTimer);}
-function speakLine(){
-  const who=DAYS[di].l[li][0], text=DAYS[di].l[li][1];
-  spk.textContent=who;spk.style.background=SPKCLR[who]||'#1f3864';
-  typewrite(text);renderDay();
-  const done=()=>{guardTimer=setTimeout(nextLine,600);};
-  if(synth && !document.getElementById('mute').checked && voices.length){
-    const u=new SpeechSynthesisUtterance(text);
-    const v=document.getElementById('voice');u.voice=voices[+v.selectedIndex]||null;
-    u.rate=+document.getElementById('rate').value;u.pitch=1;
-    u.onend=done;synth.cancel();synth.speak(u);
-    guardTimer=setTimeout(()=>{if(!synth.speaking)done();}, estSeconds(text)*1000*1.6+2000);
-  }else{guardTimer=setTimeout(done, Math.min(estSeconds(text),6)*1000);}
+function estSeconds(t){return Math.max(2.5, t.split(/\s+/).length*0.5/(+rateEl.value));}
+function stopSpeak(){tok++;if(synth)synth.cancel();clearTimeout(guardTimer);clearTimeout(gapTimer);clearInterval(typeTimer);}
+function say(text,cb){const my=++tok;
+  const fin=()=>{if(my!==tok)return;tok++;clearTimeout(guardTimer);if(cb)cb();};
+  if(synth && !muteEl.checked && voices.length){
+    const u=new SpeechSynthesisUtterance(text);u.voice=voices[+voiceEl.selectedIndex]||null;
+    u.rate=+rateEl.value;u.pitch=1;u.onend=fin;u.onerror=fin;synth.cancel();synth.speak(u);
+    guardTimer=setTimeout(function g(){if(my!==tok)return;if(!synth.speaking)fin();else guardTimer=setTimeout(g,1500);}, estSeconds(text)*1000*1.6+2000);
+  }else{guardTimer=setTimeout(fin, Math.min(estSeconds(text),6)*1000);}
 }
-function nextLine(){li++;
-  if(li>=DAYS[di].l.length){bar.style.width=((di+1)/DAYS.length*100)+'%';
-    if(document.getElementById('auto').checked && di<DAYS.length-1){di++;li=0;speakLine();}
-    else{playing=false;document.getElementById('btnPlay').textContent='▶ Play';}}
-  else speakLine();}
-document.getElementById('btnPlay').onclick=()=>{playing=!playing;
-  document.getElementById('btnPlay').textContent=playing?'⏸ Pause':'▶ Play';
-  if(playing){if(synth)synth.resume();speakLine();}else{stopSpeak();}};
-document.getElementById('btnNext').onclick=()=>{stopSpeak();di=Math.min(di+1,DAYS.length-1);li=0;speakLine();};
-document.getElementById('btnPrev').onclick=()=>{stopSpeak();di=Math.max(di-1,0);li=0;speakLine();};
-document.getElementById('btnReplay').onclick=()=>{stopSpeak();li=0;speakLine();};
-document.getElementById('btnStop').onclick=()=>{stopSpeak();playing=false;document.getElementById('btnPlay').textContent='▶ Play';};
+function setPlaying(p){playing=p;btnPlay.textContent=p?'⏸ Pause':'▶ Play';}
+function clearWait(){waiting=null;btnCont.disabled=true;btnCont.textContent='Continue';btnCont.classList.remove('go');}
+function waitFor(label,hint,fn){clearInterval(typeTimer);waiting=fn;setPlaying(false);
+  btnCont.disabled=false;btnCont.textContent=label;btnCont.classList.add('go');showText(lastText,hint);}
+
+/* cast list: shown when the page opens, read aloud when Play is first pressed */
+function showCast(speak){stopSpeak();clearWait();di=-1;li=0;paintChips();setBar(0);
+  spk.textContent='NARRATOR';spk.style.background='#1f3864';svg.innerHTML=castScene(-1);
+  if(!speak){showText('Press <b>▶ Play</b>. First you meet the six people who speak. Then Day 1 begins. The story pauses when a person finishes speaking and at the end of each day. Press <b>Continue</b> to go on.');return;}
+  ci=-1;castStep();}
+function castStep(){
+  if(ci<0){typewrite('These are the six people you will hear in this story.');say('These are the six people you will hear in this story.',()=>{ci=0;castStep();});return;}
+  if(ci>=ORDER.length){svg.innerHTML=castScene(-1);waitFor('Continue ▶ Day 1','Press Continue to start Day 1.',()=>startDay(0));return;}
+  const p=CAST[ORDER[ci]],line=p.name+'. '+p.role+', '+p.org+'.'+(p.note?' '+p.note:'');
+  svg.innerHTML=castScene(ci);spk.textContent='NARRATOR';spk.style.background=p.c;typewrite(line);
+  say(line,()=>{ci++;gapTimer=setTimeout(castStep,350);});}
+
+/* a day: each speaker is named before speaking; Continue is needed to move to the next speaker and the next day */
+function startDay(d){di=d;li=0;renderDay();beginTurn();}
+function beginTurn(){const k=DAYS[di].l[li][0],p=who(k);setSpeaker(k);renderDay();
+  const intro=heard[k]||!p.role?p.name+'.':p.name+', '+p.role+'.';heard[k]=1;
+  showText('<b>'+p.name+'</b>'+(p.role?' · '+p.role:''));
+  say(intro,()=>{gapTimer=setTimeout(speakLine,250);});}
+function speakLine(){const k=DAYS[di].l[li][0],text=DAYS[di].l[li][1];setSpeaker(k);typewrite(text);
+  say(text,()=>{gapTimer=setTimeout(afterLine,500);});}
+function afterLine(){const L=DAYS[di].l,k=L[li][0],p=who(k);
+  if(li+1>=L.length){setBar(1);
+    if(di>=DAYS.length-1){waitFor('↻ Start again','End of Day '+DAYS[di].n+'. The story is complete.',()=>showCast(true));}
+    else{const nx=DAYS[di+1];waitFor('Continue ▶ Day '+nx.n,'End of Day '+DAYS[di].n+'. Press Continue for Day '+nx.n+'.',()=>startDay(di+1));}
+    return;}
+  const nk=L[li+1][0];
+  if(nk===k){li++;speakLine();return;}
+  const np=who(nk);
+  waitFor('Continue ▶ '+np.name,p.name+' has finished. Press Continue to hear '+np.name+(np.role?', '+np.role:'')+'.',()=>{li++;beginTurn();});}
+function go(){setPlaying(true);}
+function jump(i){stopSpeak();clearWait();started=true;go();if(i<0)showCast(true);else startDay(Math.max(0,Math.min(i,DAYS.length-1)));}
+
+btnPlay.onclick=()=>{
+  if(waiting){btnCont.onclick();return;}
+  if(playing){stopSpeak();setPlaying(false);showText(lastText,'Paused. Press Play to go on.');return;}
+  go();
+  if(!started){started=true;showCast(true);}
+  else if(di<0){if(ci<0)ci=-1;castStep();}
+  else{speakLine();}};
+btnCont.onclick=()=>{if(!waiting)return;const f=waiting;clearWait();go();f();};
+$id('btnNext').onclick=()=>jump(di+1);
+$id('btnPrev').onclick=()=>jump(di-1);
+$id('btnReplay').onclick=()=>jump(di);
+$id('btnOpts').onclick=e=>{e.stopPropagation();$id('opts').classList.toggle('on');};
+$id('opts').onclick=e=>e.stopPropagation();
+document.addEventListener('click',()=>$id('opts').classList.remove('on'));
 function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>v.lang.startsWith('en'));
   if(!voices.length)voices=synth.getVoices();
-  document.getElementById('voice').innerHTML=voices.map((v,i)=>`<option>${v.name} (${v.lang})</option>`).join('');}
+  voiceEl.innerHTML=voices.map(v=>`<option>${v.name} (${v.lang})</option>`).join('');}
 if(synth){synth.onvoiceschanged=loadVoices;loadVoices();}
-renderDay();buildChips();paintChips();
-spk.textContent='NARRATOR';spk.style.background='#1f3864';
-cap.innerHTML='Press <b>▶ Play</b> — the 30-day story narrates itself with voice and animation. Pick any day below, or let it run.';
+buildChips();showCast(false);
 </script>
 </body>
 </html>
